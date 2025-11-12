@@ -1037,7 +1037,6 @@ tapdisk_nbdserver_handshake_cb(event_id_t id, char mode, void *data)
 	int rc = recv_fully_or_fail(server->handshake_fd, &cflags, sizeof(cflags));
 	if(rc < 0) {
 		ERR("Could not receive client flags");
-		close(server->handshake_fd);
 		goto out;
 	}
 
@@ -1047,7 +1046,7 @@ tapdisk_nbdserver_handshake_cb(event_id_t id, char mode, void *data)
 	/* Receive newstyle options. */
 	if (receive_newstyle_options(client, server->handshake_fd, no_zeroes) == -1) {
 		INFO("Option negotiation terminated");
-		close(server->handshake_fd);
+		goto out;
 	}
 
 	INFO("About to enable client on fd %d", client->client_fd);
@@ -1059,6 +1058,7 @@ tapdisk_nbdserver_handshake_cb(event_id_t id, char mode, void *data)
 	}
 
 out:
+	close(server->handshake_fd);
 	tapdisk_server_unregister_event(id);
 }
 
